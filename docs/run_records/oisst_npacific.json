@@ -1,0 +1,303 @@
+{
+  "case": "oisst_npacific",
+  "executed_utc": "2026-12-04T05:55:51.234823+00:00",
+  "review_status": "executed; summaries pending scientific review",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "versions": {
+    "xhw": "0.1.1",
+    "numpy": "2.5.5",
+    "xarray": "2026.12.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.11.2",
+    "h5netcdf": "1.8.3",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0"
+  },
+  "code": {
+    "package_modules_sha256": {
+      "__init__.py": "665baefa5d99288a1ec836454c968264ad79578081eace548e5f537d715e2726",
+      "_aggregate.py": "eea7aa1a8c579a2af68faa48cb694526a3dfe8d1224e76491134a066a5254072",
+      "_baseline.py": "f273ab32ca1db745a25bfa877945a33db9c96f4104a8f75f219833944c87cb64",
+      "_catalog.py": "6182c7f19698342c46d9d79ad72965dd5c61afebb5fdcceb08eae826493386a9",
+      "_detect.py": "8f5565c4387b4b4955c8268e153096123bde28eeeb27421a7ccc7d300078f617",
+      "_dynamic.py": "efa5b23d93ebdfad837d8972f521266db607f5414e4acd3cf20719b6cafc5ba4",
+      "_errors.py": "c26183a431d5904b417ba4fcff9d098549405e4952d97ddd293fa2e02b86b6a0",
+      "_events.py": "3da8ddeb5773973791564bbbb71f62ca23c68ec5a04d793616b9da50c123fc2f",
+      "_gam.py": "83ba55e53ed77272730e4706330149f6188d343e5b26a970d4f1e6667e551575",
+      "_ingest.py": "e4f8203afa6208b4d907a4d8910d7b62d30416b7c7c4174045c22bb7de2e4b94",
+      "_lineage.py": "000a8975f1b5e411099f1f60994e59893a2c1adddf499229b95345e0fc69be77",
+      "_lineage_metrics.py": "82a39539f27f10ac0b176d643387fe333b86777aaed4913e4b3980d020bc704b",
+      "_mask.py": "b2636b6043d0c45d3912e4e164f86fcabf38a846b935e83c72bf724de407162b",
+      "_morph.py": "4d7e2734ae3f45f4bc075fd67b59f5447d3e49c2c9ca1dddbb090d3f360597ff",
+      "_objects.py": "53218761e50a1a0fdc8a73508e4e90d938189abca470cddd750ec7a701f810ea",
+      "_partition.py": "05d7f3e806faab53e46fd271afb0f52842d8e87814fe4a21c538fccb047a3cb6",
+      "_rates.py": "7ecf2e4b90b64e5473f5cc55326d97da1f984375a24ae7e478ef74993e3db06d",
+      "_recipe.py": "b49cad58286e2d5b1bdb25988c62b5cae3cf00f532495f53996c02868c7455c1",
+      "_schema.py": "890afadc9ee7f6ce9cd36222d166a2c6f2639e78a65fc35838cbf3fb867589f6",
+      "_specs.py": "4f3154580a9f33a6db3d0c76a6180a0eb314a7c0ef28e5ac3f759de144b79447",
+      "_ssa.py": "d9ce7a4e1aedb5ed8fd40bba50a8201383d13b0156d7d8654f395aa99b0e9f04",
+      "_stl.py": "35ddb4a1c6ae700e6b949e472f862742a4ad2de3ea7fea36535833bb14027fe1",
+      "_track.py": "ba399c76559ae977db43db906d573e0fe4e9e4971e2178ab07ee6bdba88b56d7"
+    },
+    "example_sources_sha256": {
+      "_acquire.py": "6b211af941d606a060ea5ccc0b2d1b403371da77ce2f3fa57f9b71e7a57a2068",
+      "_derived.py": "4a12683107b04c9df7b0ad401f5cefa7610b181159357ea47434da05492ffb57",
+      "_report.py": "fb6b9865538181ea429994da607b67935a7934a28469bb24702fcbc80aa08866",
+      "array_storage.py": "46f198dcd6e7d42246cd4043194b7ec859a9a49223e63dc6b3107ab18939dc12",
+      "content_hash.py": "af3db4fb50cd5b992f461729730c514d3d12be0397c5b732edf97cbfac0c44cf",
+      "download_era5.py": "af646c51992c5a727790ed38470ac7eca1120f20d73837b198766103fbe51d25",
+      "download_era5_pressure.py": "85e4d306698188d1a76b1a9b108e26b065656acb6245f99a3ef4662f8b7be2d9",
+      "download_glorys.py": "8b14c30a990533c2c2b67d29c92cd8019e30ab078fbefe96b3d8f6eb93f17529",
+      "download_oisst.py": "b2a697e338658032710a772b98c944b2a57e889dfb0fc41b140ca5be685395cf",
+      "download_ostia.py": "221fa77806a2130c57838eace81591c659a14f6d8d5411d441067b8ebf46e467",
+      "download_sst_cci.py": "c823ddd425c4c7e809632a19e2167f651963e3448a4195f00fd5f7ae720bf816",
+      "era5_peru.py": "748bb99b66f499e8ec7808a867769582aaef953578dacde33406d4f2a0916711",
+      "execute_notebooks.py": "468ccf93ae4266e92a524cbb490555511cda513a878f4258c694cf10badcbe47",
+      "exploration.py": "4e9aec8606b6ca5fbffac401830a802e86c3f314a963afea01c07bd792a808b6",
+      "fetch_data.py": "71b6258212436c486766b4fb5ba44be0c8718b667a8d401393c29fde0a0ff910",
+      "glorys_volume.py": "449778ecbbfbe725e1b86af5b5d53fa69ab83bb2a1b69f3004a8c2d4c93cae06",
+      "make_test_datasets.py": "c1a4939965a97cc4d0a02470aa307caed9d3a2d69b37888dce37eb7dd922902f",
+      "npacific_blocks.py": "9fe09b9ed01b4aab37a8c93b600ec21d14a6f737b53f71d5f80575b9f29efb84",
+      "oisst_equatorial.py": "da9866cbca4bb607229043321d867fb02d1f5f56ce362e3fc9ef9ad31ba66cca",
+      "oisst_npacific.py": "0662e9228f9f87f73b0c02f69b5ff321a0e93a7ee1ea9aad4cec04fd66caba0b",
+      "oisst_peru.py": "f2eaac2ee56476bc3f6ebc82fbad23667ec7a478694c7a5d3ccec6cd26229e99",
+      "ostia_peru.py": "6cfe063257feb517a9dc94f23891e035537a3ef93c84865b05aabd5703a525a8",
+      "plotting.py": "999efecdd664052b6beb362261dc7c47edb00913398bdbbfec93ecb50e51186d",
+      "profiles.py": "b657f8514f6540d01e6acbd446d1ad5917a9e770bd6a4306dfd73b321a60f361",
+      "provenance.py": "66ee55253a87357f09dba7126d86b0d84a683cf64d91348230b6a8a050b80740",
+      "real_data.py": "98f19041bb938718c87d6c81c7a3be773f52e67e9ec7527162f68113699295b7",
+      "synthetic_data.py": "b4170597203dd659995404fa2da172c5ef5821a94eeae469ac01b988216bf9a8",
+      "verify_data.py": "10309b3630397af42e3b3e5b893b7b69cdec259706d2d9af4cc8ca346187b3a9"
+    },
+    "example_base_revision": "435cea17e0f832e5dd686b549f3e02a9dd8d3b1e",
+    "example_worktree_dirty": false
+  },
+  "execution_options": {
+    "requested_memory_mapping": false
+  },
+  "source": {
+    "type": "SourceRef",
+    "schema_version": "0.1",
+    "fields": {
+      "dataset_id": "https://data.source.coop/ocean-icechunks/noaa-oisst/oisst.icechunk#daily",
+      "variable": "sst",
+      "accessed": "2026-10-05T17:48:57+00:00",
+      "product_status": "final",
+      "version": "icechunk snapshot 1H5D09GQTBHSNHGT67TG",
+      "query": null,
+      "checksum": "sha256:e89d0a120dc156b70844e5118e2c2df435b3b0641ef806d69e0cf15d79ed0546"
+    }
+  },
+  "grid": {
+    "type": "GridSpec",
+    "schema_version": "0.1",
+    "fields": {
+      "support": "surface",
+      "topology": "structured",
+      "time_dim": "time",
+      "spatial_dims": [
+        "lat",
+        "lon"
+      ],
+      "coords": {
+        "lat": "lat",
+        "lon": "lon",
+        "depth": null,
+        "along": null
+      },
+      "calendar": "standard",
+      "frequency": "1D",
+      "time_axes": "single",
+      "periodic_x": false,
+      "cell_measure": {
+        "kind": "area",
+        "var": "cell_area",
+        "units": "m2"
+      },
+      "vertical": null,
+      "domain": "ocean",
+      "domain_mask": "domain_mask",
+      "domain_fraction": null,
+      "native": {
+        "product": "NOAA OISST v2.1 AVHRR-only",
+        "resolution": "0.25 degree",
+        "is_native": true,
+        "regridded_from": null
+      }
+    }
+  },
+  "baseline": {
+    "type": "BaselineSpec",
+    "schema_version": "0.1",
+    "fields": {
+      "method": "fixed_climatology",
+      "computed_on": "temperature",
+      "reference_period": [
+        "1991-01-01",
+        "2020-12-31"
+      ],
+      "source": {
+        "dataset_id": "https://data.source.coop/ocean-icechunks/noaa-oisst/oisst.icechunk#daily",
+        "variable": "sst",
+        "accessed": "2026-10-05T17:48:57+00:00",
+        "product_status": "final",
+        "version": "icechunk snapshot 1H5D09GQTBHSNHGT67TG",
+        "query": null,
+        "checksum": "sha256:e89d0a120dc156b70844e5118e2c2df435b3b0641ef806d69e0cf15d79ed0546"
+      },
+      "doy_window_days": 11,
+      "smoothing_window_days": 31,
+      "percentile_estimator": "hyndman_fan_7",
+      "leap_day_policy": "hobday_366_interp",
+      "min_samples": 264,
+      "fit_mode": "retrospective",
+      "available_until": null,
+      "params": [],
+      "in_base_correction": "none"
+    }
+  },
+  "definition": {
+    "type": "DefinitionSpec",
+    "schema_version": "0.1",
+    "fields": {
+      "profile": "hobday2016",
+      "phenomenon": "mhw",
+      "variable": "sea_surface_temperature",
+      "combination": "single",
+      "daily_statistic": "native",
+      "day_definition": "native",
+      "tail": "upper",
+      "comparator": ">",
+      "threshold_kind": "percentile",
+      "percentile": 90.0,
+      "absolute_threshold": null,
+      "min_duration_days": 5,
+      "max_gap_days": 2,
+      "join_rule": "qualify_then_join",
+      "missing_policy": "as_non_exceedance",
+      "season_months": null,
+      "category_scheme": "hobday2018",
+      "components": null
+    }
+  },
+  "recipe": {
+    "type": "SpatialRecipe",
+    "schema_version": "0.2",
+    "fields": {
+      "input_layer": "event_membership",
+      "steps": [
+        {
+          "op": "segment",
+          "footprint": {
+            "kind": "connectivity",
+            "connectivity": 1,
+            "radius_km": null,
+            "offsets": null,
+            "vertical_gap_m": null
+          },
+          "min_area": {
+            "kind": "absolute_km2",
+            "value": 10000.0,
+            "floor_km2": null
+          },
+          "min_duration_days": null,
+          "max_gap_days": null,
+          "join_rule": null,
+          "min_overlap": null,
+          "link_measure": null,
+          "dominance_measure": null,
+          "tie_rule": null,
+          "branch_rule": null
+        },
+        {
+          "op": "track",
+          "footprint": null,
+          "min_area": null,
+          "min_duration_days": 5,
+          "max_gap_days": 0,
+          "join_rule": null,
+          "min_overlap": 0.0,
+          "link_measure": null,
+          "dominance_measure": null,
+          "tie_rule": null,
+          "branch_rule": null
+        }
+      ]
+    }
+  },
+  "link_policy": {
+    "type": "LinkPolicy",
+    "schema_version": "0.1",
+    "fields": {
+      "measure": "overlap_smaller",
+      "threshold": 0.0,
+      "max_gap_days": 0,
+      "dominance_measure": "overlap_smaller",
+      "tie_rule": "lowest_id"
+    }
+  },
+  "inputs_read": [
+    {
+      "file": "oisst_npacific_1991_2025.nc",
+      "sha256": "d17c961d07af437fae25df3325d99ff410105ddeba2c975adb923c37275e3b8b",
+      "matched": "identical bytes",
+      "registered_as": "oisst_npacific_1991_2025.nc"
+    }
+  ],
+  "extra": {
+    "selection": "North Pacific: lat 25 to 55; lon 160 to 230 (0-360); 1991\u20132025",
+    "object_window": [
+      "2012-01-01",
+      "2018-12-31"
+    ],
+    "min_area": "absolute 10 000 km2 (5% of the ocean area, the default of xHW 0.0.1, removes 99% of patches)",
+    "ocean_cells": 33540,
+    "temporal_block_rows": 4,
+    "temporal_time_selection": "complete 1991\u20132025 series per cell; spatial stages global"
+  },
+  "metrics": {
+    "MHW": {
+      "exceedance_cell_days": 56418997,
+      "event_cell_days": 47086786,
+      "joined_cell_days": 557179,
+      "valid_cell_days": 428775360,
+      "filled_cell_days": 0
+    },
+    "MCS": {
+      "exceedance_cell_days": 36746366,
+      "event_cell_days": 26880267,
+      "joined_cell_days": 386975,
+      "valid_cell_days": 428775360,
+      "filled_cell_days": 0
+    },
+    "window_MHW": {
+      "events": 590598,
+      "exceedance_cell_days": 12455255,
+      "event_cell_days": 10127131,
+      "joined_cell_days": 158186,
+      "valid_cell_days": 85761780,
+      "filled_cell_days": 0,
+      "max_duration_days": 275
+    },
+    "lineage_catalog_export": {
+      "status": "built and checked in memory",
+      "catalogued_events": 1514,
+      "short_components": 308
+    },
+    "spatial": {
+      "patches": 39388,
+      "tracks": 1514,
+      "branches": 8548,
+      "spacetime_events": 1822,
+      "qualified_spacetime_events": 1514,
+      "splits": 1663,
+      "merges": 1655,
+      "max_size": 7162848364328.62,
+      "size_units": "m2",
+      "max_size_time": 2382156359119083.0,
+      "max_duration_days": 904
+    },
+    "largest_size_time_event": 421
+  }
+}

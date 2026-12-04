@@ -20,7 +20,7 @@ synthetic data, start with the [examples of xHW](https://github.com/DanielCamare
  │ oisst_equatorial.py + .ipynb             │     │ npacific_blocks.py latitude blocks (memory)│
  │   Niño 3.4 box, El Niño as one object    │     │ _report.py       run report and products  │
  │ oisst_npacific.py + .ipynb               │     │ plotting.py      Matplotlib recipes       │
- │   large domain, the 2013–2016 Blob       │     │ exploration.py   animations, HTML views   │
+ │   large domain, the 2012–2018 Blob window│     │ exploration.py   animations, HTML views   │
  │ era5_peru.py + .ipynb                    │     │ provenance.py    code fingerprints        │
  │   hourly to daily, TX90/TN90, TX+TN      │     │ array_storage.py optional disk backing    │
  │ glorys_volume.py + .ipynb                │     │ content_hash.py  hash of stored values    │

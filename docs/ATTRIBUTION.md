@@ -88,7 +88,7 @@ The detection masks, catalogs, objects and lineage graphs in `products/` are der
 above and carry the credit of each source: for GLORYS and OSTIA, "Generated using E.U. Copernicus
 Marine Service Information" with the DOIs; for ERA5, "Contains modified Copernicus Climate Change
 Service information"; for OISST, the NOAA line. xHW itself is Apache-2.0
-([LICENSE](https://github.com/DanielCamarena/xhw/blob/main/LICENSE)).
+([LICENSE](https://github.com/DanielCamarena/xhw/blob/v0.1.1/LICENSE)).
 
 ## Text for the release page
 

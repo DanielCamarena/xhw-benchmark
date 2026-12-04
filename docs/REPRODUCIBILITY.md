@@ -20,6 +20,7 @@ python examples/ostia_peru.py --data-dir data --output-dir outputs/ostia --produ
 python examples/oisst_equatorial.py --data-dir data --output-dir outputs/equatorial --products-dir outputs/rerun/oisst_equatorial
 python examples/era5_peru.py --data-dir data --output-dir outputs/era5 --products-dir outputs/rerun/era5_peru
 python examples/glorys_volume.py --data-dir data --output-dir outputs/glorys --products-dir outputs/rerun/glorys_volume
+python examples/oisst_npacific.py --data-dir data --output-dir outputs/npacific --products-dir outputs/rerun/oisst_npacific
 ```
 
 If inputs are absent, obtain them separately with `examples/fetch_data.py`; see
@@ -28,9 +29,7 @@ figures, a `report.json` and, when requested, compressed NetCDF products with a
 `products_manifest.json`. Write them under `outputs/rerun/<case>`, never under
 `products/<case>`: that folder keeps in git the manifest of the `data-v1` products, and the
 export rewrites it. xHW 0.1.1 writes these five NetCDF products at schema `0.2`; the
-full table of entity versions is in the xHW CHANGELOG. The products of `data-v1` were written
-by xHW 0.0.1 (all `0.1`); reading such a file with 0.1.1 is tested here for the lineage graph
-only.
+full table of entity versions is in the xHW CHANGELOG.
 
 ## Notebooks and reports
 
@@ -39,16 +38,31 @@ python examples/execute_notebooks.py --case oisst --data-dir data --output-dir o
 python examples/execute_notebooks.py --data-dir data --output-dir outputs/notebooks
 ```
 
-The second command runs all six notebooks and additionally requires the separately
-registered North Pacific input. The runner uses fresh kernels, updates notebooks in
+The second command runs all six notebooks. The runner uses fresh kernels, updates notebooks in
 place and checks format and error outputs. Script reports and saved notebook outputs
 retain the actual software versions and parameters of their producing execution.
 Do not infer execution metadata from the current installation instructions.
 
 Reports record source/checksum, selection, full Specs, date, Python, software versions,
-code fingerprints and scientific-review state. Dataset manifests and file checksums
+code fingerprints (the commit, whether the checkout had uncommitted changes, and the SHA-256 of
+every module of xHW and of `examples/`) and scientific-review state. Dataset manifests and file checksums
 identify the input. Product manifests identify generated files. Recomputing a result
 does not grant scientific approval.
+
+### A notebook and its script give the same report
+
+Each notebook computes its case again with its own cells; it does not read the products of the
+script. Running both in every check would double the processing, so they are run once per
+release and their reports compared:
+
+```bash
+python tools/check_notebook_equivalence.py --scripts outputs --notebooks outputs/notebooks
+```
+
+It pairs the `report.json` files of both folders by case and requires them to be equal, apart
+from the time of execution and the flag of uncommitted changes (the notebook runner saves each
+notebook in place, so later notebooks see a modified checkout). For `data-v1` the six scripts and
+the six notebooks, run from commit `435cea1` with xHW 0.1.1, gave equal reports.
 
 ## Checks
 
@@ -64,24 +78,24 @@ also invoke public baseline, mask, catalog, object and graph validation methods.
 A failed check is an error, except the explicitly reported catalog qualification
 constraint described below.
 
-## The standard data release
+## The data release
 
-`data-v1` holds six registered input datasets and five archives of derived products. The North
-Pacific case is outside it. Each archive packs the `--products-dir` output of one case (OISST
-Peru, OSTIA, equatorial OISST, ERA5 and GLORYS), run with xHW 0.0.1, with its
-`products_manifest.json`; the maintainer packaged them.
+`data-v1` holds seven registered input datasets and six archives of derived products. Each
+archive packs the `--products-dir` output of one case, run with xHW 0.1.1 from commit `435cea1`
+of this repository, with its `products_manifest.json` and `report.json`; the maintainer packaged
+them.
 
 The hashes and sizes of each `products_manifest.json` check that a downloaded `data-v1` file is
-intact. A rerun with xHW 0.1.1 writes the products at schema 0.2 and with other provenance, so
-its files do not reproduce those hashes; compare it with `data-v1` by content instead, as the next
-section shows. The archives themselves are only the transport.
+intact. A rerun writes its own provenance (time of the run) into the files, so it does not
+reproduce those hashes; compare it with `data-v1` by content instead, as the next section shows.
+The archives themselves are only the transport.
 
 ## Compare your products with data-v1
 
 The reference is the [`data-v1` release](https://github.com/DanielCamarena/xhw-benchmark/releases/tag/data-v1),
 not the `products/` folder. Download the archive of the case, `products_<case>.zip`
 (`products_oisst_peru.zip`, `products_ostia_resolution.zip`, `products_oisst_equatorial.zip`,
-`products_era5_peru.zip` or `products_glorys_volume.zip`), and unzip it into
+`products_era5_peru.zip`, `products_glorys_volume.zip` or `products_oisst_npacific.zip`), and unzip it into
 `reference/data-v1/<case>`, so that its NetCDF files and `products_manifest.json` sit directly in
 that folder. The candidate is the rerun written above to `outputs/rerun/<case>`. For OISST Peru:
 
@@ -96,9 +110,7 @@ and SHA-256, the total) and against the xHW contracts that apply: daily time axe
 catalog invariants and ranges and, for a lineage graph of schema 0.2, event qualification and
 the graph against its objects. It prints a JSON report (or writes it with `--out FILE`) and exits
 with status 1 if any check fails; a check whose prerequisites are missing reports why it was
-skipped. On the reference, the manifest checks prove that the download is intact; its lineage
-checks of schema 0.2 are skipped, and reading its other schema 0.1 files with xHW 0.1.1 is not
-tested here.
+skipped. On the reference, the manifest checks prove that the download is intact.
 
 **`compare_products.py`** pairs the NetCDF files of both folders by name, opens one pair at a
 time and writes a JSON report to `--out`. Values are compared by position, and without
@@ -129,19 +141,16 @@ keeps three classes apart:
 | `scientific_content` | per data variable: `equal` and, if not, `different_elements`, maximum absolute and relative differences, NaN transitions, `within_tolerance` when a tolerance applies | yes |
 | `schema_and_provenance` | global attributes that differ, such as the schema version and the provenance of the run | no |
 
-Between `data-v1` and a rerun with xHW 0.1.1 these differences are expected by design: the schema
-goes from 0.1 to 0.2 and the provenance is that of the new run (`schema_and_provenance`); some
-variables gain attributes about the window and cell bounds, such as `input_start`, `input_end` and
-`bounds_version` (`structure.*.changed_attributes`); and the lineage graph of schema 0.2 holds
-five variables that `data-v1` lacks (`structure.variables.only_in_candidate`). Those five variables
-set `within_tolerance` to false for the graph file and for the whole report even when every shared
-value matches, so `--fail-on-tolerance` would fail here; read the report instead.
+A rerun with xHW 0.1.1 is expected to differ from `data-v1` only in `schema_and_provenance`
+(the provenance of the new run): every variable and coordinate equal, no file on one side only.
+For `data-v1`, two independent runs of the six cases with xHW 0.1.1 on the same machine agreed in
+this way, without tolerances.
 
-In OISST Peru, nine floating-point metrics of the detrended catalog (`detrended_mhw_catalog.nc`:
-intensities and onset and decline rates) also differ, by at most 3·10⁻¹², with the same rows,
-NaN positions and no infinities; xHW, NumPy and xarray changed between the two runs. The
-comparison of 03-12-2026 accepted them with bounds set from the input resolution (0.01 °C), not
-from the differences measured:
+Other versions of NumPy, xarray or the platform can change the last digits of floating-point
+results. In OISST Peru this happened once, between two library versions, in nine metrics of the
+detrended catalog (`detrended_mhw_catalog.nc`: intensities and onset and decline rates), by at most
+3·10⁻¹², with the same rows, NaN positions and no infinities. Bounds set from the input
+resolution (0.01 °C), not from the differences measured, accept such changes:
 
 ```json
 {"catalog/intensity_max": {"abs": 1e-5, "rel": 0}, "catalog/intensity_mean": {"abs": 1e-5, "rel": 0},
@@ -154,10 +163,9 @@ from the differences measured:
 
 (1e-5 °C for maxima, means and spread; 1e-5 °C per day over the longest reference event of
 410 days for the cumulative values; two temperature bounds over the shortest half-day interval for
-the rates.) The rerun agrees with `data-v1` when no file is on one side only, the coordinates and
-layouts are unchanged, the structural differences are the attribute additions and the five graph
-variables above, and every `scientific_content` entry is equal or within such documented bounds.
-Any other difference needs an explanation before the rerun is said to reproduce `data-v1`.
+the rates.) The rerun agrees with `data-v1` when no file is on one side only, the structure is
+unchanged and every `scientific_content` entry is equal or within such documented bounds. Any
+other difference needs an explanation before the rerun is said to reproduce `data-v1`.
 Because the comparison is positional, check row identities and coordinate order before reading
 agreement into it. Agreement is numerical reproducibility, not scientific review.
 
@@ -198,16 +206,11 @@ block; their manifest records the resulting files.
   summaries, remain **executed and pending scientific review**. Numerical
   reproducibility does not turn them into approved scientific conclusions.
 - OISST tracking retains 118 identities, while genealogy contains 136 components
-  of the daily patches, including 18 shorter than five days (run of `data-v1` with xHW
-  0.0.1). The tracker filters identities without deleting those patches. With xHW 0.0.1,
-  `graph.to_event_catalog(mask)` marked all components qualified and raised
-  `InvariantError: qualified events shorter than min_duration_days`, so the tutorial
-  reported the constraint instead of a catalog. Since xHW 0.1.0 the graph keeps the short
-  components marked by `event_qualified`, and the tracked catalog that `graph.to_event_catalog` builds in memory holds only the
-  qualified events; `examples/_report.py::lineage_catalog_status` records both counts. See
-  [Objects](https://github.com/DanielCamarena/xhw/blob/v0.1.1/docs/OBJECTS.md). In the run
-  saved in [examples/oisst_peru.ipynb](../examples/oisst_peru.ipynb) with xHW 0.1.1, the tracked
-  catalog holds 118 events and the 18 short components stay only in the graph.
+  of the daily patches, including 18 shorter than five days. The tracker filters identities
+  without deleting those patches: the graph keeps the short components, marked by
+  `event_qualified`, and the tracked catalog that `graph.to_event_catalog` builds in memory holds
+  only the 118 qualified events; `examples/_report.py::lineage_catalog_status` records both
+  counts. See [Objects](https://github.com/DanielCamarena/xhw/blob/v0.1.1/docs/OBJECTS.md).
 - GLORYS has approximate retained-level midpoint thicknesses, not exact native
   model interfaces. Decimation changes support, adjacency and effective
   resolution. Its volume estimates describe that supplied support. ERA5 over

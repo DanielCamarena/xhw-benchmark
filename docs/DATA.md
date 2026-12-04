@@ -14,7 +14,7 @@ or with `XHW_DATA_DIR` for the notebooks. Generated figures and reports go to `-
 | bash | `export XHW_DATA_DIR="$HOME/datasets/xhw"` |
 | PowerShell | `$env:XHW_DATA_DIR = Join-Path $HOME 'datasets/xhw'` |
 
-The five standard cases need the **compressed test datasets** (about 299 MB), fetched with
+The six cases need the **compressed test datasets** (about 745 MB), fetched with
 `examples/fetch_data.py` and described in
 [Compressed test datasets and content hashes](#compressed-test-datasets-and-content-hashes):
 
@@ -26,12 +26,13 @@ data/
   era5_peru_daily_1991_2025.nc
   era5_peru_hourly_sample_2023_03.nc
   glorys12v1_peru_decimated_1993_2023.nc
+  oisst_npacific_1991_2025.nc
 ```
 
-The sixth notebook, North Pacific OISST, needs an additional file,
-`oisst_v21_npacific_1991_2025.nc` or its 445 MB compressed copy `oisst_npacific_1991_2025.nc`, that is not among the `data-v1` assets. It comes from the same
-public OISST product: `python examples/download_oisst.py --region npacific --box-policy inside --snapshot 1H5D09GQTBHSNHGT67TG --download` gets it, and its original and compressed checksums are registered
-in [oisst_npacific.json](../examples/sources/oisst_npacific.json).
+The North Pacific file (445 MB) is needed only by that case. Its download from the public OISST
+product is registered in [oisst_npacific.json](../examples/sources/oisst_npacific.json):
+`python examples/download_oisst.py --region npacific --box-policy inside --snapshot 1H5D09GQTBHSNHGT67TG --download`
+gets the original again (about 8.5 GB to transfer).
 
 Each loader accepts either the compressed dataset or, when present, the original registered
 files (OISST `oisst_v21_peru_1991_2025.nc`, ERA5 `era5_peru_hourly/2023.nc`, the 31 GLORYS files in
@@ -86,7 +87,7 @@ and [API](https://github.com/DanielCamarena/xhw/blob/v0.1.1/docs/API.md)); `Sour
 
 ## Optional acquisition scripts
 
-The scripts described here are those of code version `v0.2.0` ([changes](../CHANGELOG.md)). They
+The scripts described here are those of code version `v0.1.0` ([changes](../CHANGELOG.md)). They
 do not change the registered data (`data-v1`): a new retrieval is a new run, as explained above.
 
 Six scripts in `examples/` fetch the registered regional selections again (OISST, ERA5,
@@ -157,7 +158,7 @@ piece's identity, so pieces of two snapshots are never mixed; the default snapsh
 registered one, `1H5D09GQTBHSNHGT67TG`. Coverage and preliminary days are checked before any
 `sst` is read, and a month with preliminary days is never saved. NOAA's attributes are kept;
 `source`, `store`, `store_snapshot` and `history` are added. A box's pieces (one per year) are
-joined one at a time, so memory holds one year of the box. `--no-join` (added after `v0.2.0`)
+joined one at a time, so memory holds one year of the box. `--no-join`
 keeps the validated yearly pieces under `oisst_partial/` and writes no product or manifest; a
 later run without it joins them without transferring again. Check the
 [NOAA product page](https://www.ncei.noaa.gov/products/optimum-interpolation-sst) for the
@@ -232,8 +233,7 @@ box, one request per day over several processes: about 11 300 requests for 1991�
 took 25 s with three processes in revision 6, so the full period is expected to take hours
 (not measured with the new code). The CDR
 series ends on 2021-12-31; the interim series (ICDR) that continues it is used only with
-`--include-icdr`, and the manifest gives the series of each day. `--no-join` (added after
-`v0.2.0`) keeps the validated daily parts and writes no combined file or manifest; a later run
+`--include-icdr`, and the manifest gives the series of each day. `--no-join` keeps the validated daily parts and writes no combined file or manifest; a later run
 without it combines them without fetching again. A reused day is checked against
 the server's ETag (`--no-check-etag` skips it). Timestamps are at 12:00, unlike OSTIA's 00:00, so
 align both to the calendar day before comparing. For 1991–2025 use OSTIA. The daily parts are
@@ -282,6 +282,7 @@ raw inputs, with zlib level 9 and byte shuffling and **no re-quantisation**:
 | `era5_peru_daily_1991_2025.nc` | ERA5 hourly single levels, local-day (UTC−05:00) TX/TN | Lossless recompression | 70 MB | `download_era5.py` then `--daily` |
 | `era5_peru_hourly_sample_2023_03.nc` | ERA5 hourly, 2023-03-01 to 04 (aggregation demonstration) | Time selection, values unchanged | 0.4 MB | `download_era5.py` |
 | `glorys12v1_peru_decimated_1993_2023.nc` | GLORYS12V1 `thetao` | Tutorial decimation (every 8th cell, 12 retained levels), joined in time | 13 MB | `download_glorys.py` |
+| `oisst_npacific_1991_2025.nc` | The same OISST product over the North Pacific, 25°N–55°N, 160°E–130°W | Lossless recompression, registered in [oisst_npacific.json](../examples/sources/oisst_npacific.json) (`make_test_datasets.py` does not rebuild it) | 445 MB | `download_oisst.py --region npacific` |
 
 Every case reads these compressed datasets, and none needs the original files. Credit lines and the
 list of modifications are in [Attribution](ATTRIBUTION.md).
@@ -330,24 +331,6 @@ instead, `verify_data.py data/oisst_peru_1991_2025.nc` prints both hashes of eac
 registered entries they match, without a verdict. The registered OISST and ERA5 manifests also carry `content_sha256`, so a
 recompressed copy of either verifies as `same content`.
 
-`tools/regress_data_v1.py` checks that the current code still rebuilds the registered inputs
-from the historical originals (the hourly ERA5 year files and the GLORYS, OSTIA and OISST files
-kept with the development repository), without network:
-
-```bash
-python tools/regress_data_v1.py --originals <originals folder> --work-dir <scratch folder>
-```
-
-It checks the `sha256` of every original against its registration, replays the CDS from the
-ERA5 year files so that `download_era5.py` runs unchanged (plan, validation, ledger, `--daily`)
-and compares the daily file with the registered `content_sha256`, rebuilds the six datasets of
-`make_test_datasets.py`, and reports the OISST, GLORYS, OSTIA and SST CCI downloaders as
-pending: their originals are the services' answers, so only a real download checks them. It
-needs about 3 GB of scratch space and runs for about 25 minutes. Run on 2026-11-03 with xHW
-0.0.1: 115 checks passed, none failed (`data_v1_regression.json` in the work folder).
-`tests/test_regress_data_v1.py` runs the same regression when `XHW_DATA_V1_ORIGINALS` names
-the originals folder, and is skipped otherwise.
-
 ## Processed products
 
 Run any case with `--products-dir outputs/rerun/<case>` to write what it computed, as compressed
@@ -370,12 +353,9 @@ without them. All these NetCDF files are release assets (ignored by git); only t
 git. Exporting products does not change any metric: the cases reproduce their recorded numbers
 with the option on (`examples/_report.py::export_products`).
 
-The products of the five `data-v1` cases (in `products/` and in the release) were written by
-xHW 0.0.1, with every entity schema at `0.1`. Those of the North Pacific were written by a
-development build of xHW labelled 0.1.0, not the published one, and will be rewritten with 0.1.1.
-xHW 0.1.1 writes the five NetCDF products (`BaselineResult`, `XMask`, `EventCatalog`,
-`ObjectField`, `LineageGraph`) at schema `0.2`; reading a 0.0.1 file is tested here for the
-lineage graph only (see the xHW CHANGELOG for the other entities). Intensity graphs store valid
+The products of `data-v1` (in `products/` and in the release) were written by xHW 0.1.1, which
+writes the five NetCDF entities (`BaselineResult`, `XMask`, `EventCatalog`, `ObjectField`,
+`LineageGraph`) at schema `0.2`. Intensity graphs store valid
 cell count and valid physical measure per patch; missing observations remain distinct from zero.
 
 Typical product sizes for the registered selections:
@@ -383,14 +363,17 @@ Typical product sizes for the registered selections:
 | Case | Files | Size | Largest file |
 |---|---:|---:|---|
 | OISST Peru (`oisst_peru`) | 10 | 11.2 MB | catalog of MCS, 2.3 MB |
-| OSTIA vs OISST (`ostia_resolution`) | 15 | 90.6 MB | OSTIA 0.05° baseline, 39.1 MB |
-| OISST equatorial Pacific (`oisst_equatorial`) | 10 | 192.7 MB | catalog of MCS, 45.5 MB |
+| OSTIA vs OISST (`ostia_resolution`) | 15 | 90.8 MB | OSTIA 0.05° baseline, 39.1 MB |
+| OISST equatorial Pacific (`oisst_equatorial`) | 10 | 192.8 MB | catalog of MCS, 45.5 MB |
 | ERA5 Peru (`era5_peru`) | 16 | 23.7 MB | catalog of one profile (ocean air, TX+TN lag 0), 3.3 MB |
-| GLORYS volume (`glorys_volume`) | 5 | 11.1 MB | MHW baseline, 3.6 MB |
-| **Total** | 56 | **329.3 MB** | no file above 50 MB |
+| GLORYS volume (`glorys_volume`) | 5 | 11.3 MB | MHW baseline, 3.6 MB |
+| OISST North Pacific (`oisst_npacific`) | 66 | 424.8 MB | MCS baseline, 149.0 MB |
+| **Total** | 122 | **754.6 MB** | |
 
-The equatorial case is the largest because its catalogs hold every per-cell event of the 35 years
-(376 000 heatwaves, 580 000 cold spells and 374 000 detrended heatwaves).
+North Pacific is the largest: its two baselines cover 33 540 ocean cells, and its full-period
+masks are written by latitude block (61 mask files). Among the others, the equatorial case is the largest because its catalogs hold
+every per-cell event of the 35 years (376 000 heatwaves, 580 000 cold spells and 374 000
+detrended heatwaves).
 
 ## Preparation decisions to retain
 

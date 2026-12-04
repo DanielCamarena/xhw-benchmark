@@ -5,8 +5,8 @@
 Each case below reads the compressed datasets of `data/` (see the [README](../README.md)), verifies
 them by content hash and runs every xHW stage. The notebooks contain **executed static figures and
 tables**, so they can be read on GitHub without the data. Their paired scripts perform the same
-analysis on the same inputs. The saved outputs come from runs with xHW 0.1.1; how their products
-were compared with `data-v1` is in
+analysis on the same inputs. The saved outputs come from the runs of `data-v1`, with xHW 0.1.1;
+how to compare your own run with them is in
 [Compare your products with data-v1](REPRODUCIBILITY.md#compare-your-products-with-data-v1). Each script and notebook starts with the contracts of its case, written in full; what
 each file is for and which values each case chooses are in [examples/README.md](../examples/README.md).
 For the synthetic tutorials that need no data, see the
@@ -23,7 +23,7 @@ python examples/fetch_data.py --release-url https://github.com/DanielCamarena/xh
 | OISST Peru | [oisst_peru.ipynb](../examples/oisst_peru.ipynb) | [oisst_peru.py](../examples/oisst_peru.py) | MHW/MCS, fixed/detrended, temporal and spatial events |
 | OSTIA vs OISST | [ostia_peru.ipynb](../examples/ostia_peru.ipynb) | [ostia_peru.py](../examples/ostia_peru.py) | Product and resolution effects in three arms |
 | OISST equatorial Pacific | [oisst_equatorial.ipynb](../examples/oisst_equatorial.ipynb) | [oisst_equatorial.py](../examples/oisst_equatorial.py) | 8 000 ocean cells: MHW/MCS, fixed versus detrended baseline, and the El Niño of 2015–16 as one large object with its genealogy |
-| OISST North Pacific | [oisst_npacific.ipynb](../examples/oisst_npacific.ipynb) | [oisst_npacific.py](../examples/oisst_npacific.py) | Larger domain, the 2012–2018 Blob window and an absolute area filter; input downloaded with `download_oisst.py`, not in `data-v1` |
+| OISST North Pacific | [oisst_npacific.ipynb](../examples/oisst_npacific.ipynb) | [oisst_npacific.py](../examples/oisst_npacific.py) | Larger domain, the 2012–2018 Blob window and an absolute area filter |
 | ERA5 Peru | [era5_peru.ipynb](../examples/era5_peru.ipynb) | [era5_peru.py](../examples/era5_peru.py) | Hourly aggregation, TX90/TN90 and joint profiles over land/ocean |
 | GLORYS volume | [glorys_volume.ipynb](../examples/glorys_volume.ipynb) | [glorys_volume.py](../examples/glorys_volume.py) | Voxel detection, physical vertical connectivity and volumetric genealogy |
 
@@ -71,27 +71,22 @@ this event's footprint history, not an annual climatology. Spatial interpretatio
 and dynamic summaries are pending scientific review; the temporal reference has
 prior approval.*
 
-In the `data-v1` run (xHW 0.0.1) the graph contains 18 components shorter than five days
-whose patch labels are retained but track IDs filtered; xHW 0.0.1 rejected them in the
-qualified EventCatalog export, so that run records the constraint and uses the graph's
-tables, series and maps. Since xHW 0.1.0 the graph marks those components with
-`event_qualified` and the tracked catalog built in memory holds only the qualified events; in the
-run saved in [oisst_peru.ipynb](../examples/oisst_peru.ipynb) with xHW 0.1.1 it holds 118 events,
-and the 18 short components stay only in the graph. See
+The graph also contains 18 components shorter than five days, whose patch labels are retained
+but track IDs filtered. The graph marks them with `event_qualified`, and the tracked catalog built
+in memory holds only the 118 qualified events; the 18 short components stay only in the graph. See
 [Objects](https://github.com/DanielCamarena/xhw/blob/v0.1.1/docs/OBJECTS.md).
 Six figures cover temperature/masks, baseline comparison, label/track sequence,
 genealogy and metrics. Real branch diagrams explicitly mark when only the first
 18 branches are displayed.
 
-**The minimum patch area is a choice.** The products keep the filter of `data-v1`: a daily
+**The minimum patch area is a choice.** The products of `data-v1` use this filter: a daily
 patch counts if it covers at least 5% of the ocean area of the box, the default of xHW 0.0.1.
 xHW 0.1.1 proposes 4 cells by default, whatever the size of the domain. The tutorial applies
 both to the same mask and records, for each, the daily patches of MHW membership on valid
 cell-days and the cell-days they cover, before tracking and its five-day filter, with the ids of
 the segmentation and of the full recipe (`min_area_comparison` in the run report); only the
 products of the 5% filter are written. Neither filter is labelled correct: the minimum area is part of the question, so it is
-written in the recipe. In the run saved in [oisst_peru.ipynb](../examples/oisst_peru.ipynb) with
-xHW 0.1.1, the 5% filter keeps 2,956 daily patches covering 395,428 cell-days and the 4-cell
+written in the recipe. In the run of `data-v1`, the 5% filter keeps 2,956 daily patches covering 395,428 cell-days and the 4-cell
 filter 5,450 daily patches covering 417,675 cell-days.
 
 To check your own run of this case against `data-v1`, see
@@ -142,19 +137,19 @@ The OISST arm reproduces the registered OISST case (16 702 events, 118 tracks).
   (r = 0.99996 between the two OSTIA arms; r = 0.987 between OISST and OSTIA).
 - **Fragmentation.** With the 5% area filter the daily patch counts nearly agree (2 729 against
   2 666); without it the native grid yields 31 343 components, 3.8 times the OISST count. The
-  filter is the condition of this comparison (the recipe of `data-v1`), not a threshold chosen
+  filter is the condition of this comparison (the recipe of the products), not a threshold chosen
   for each arm: it keeps 36% of the OISST patches but only 9% of the native OSTIA ones, so the
   retained patches are not equally representative of every arm. Read the spatial counts as a
   sensitivity to that cut, next to the unfiltered row.
 - **Cost.** 25 times more cells took about 90 times longer; the native arm is 93% of the 13 minutes.
 
-![Frequency maps of the three arms and their differences](../products/ostia_resolution/resolution_frequency.png)
+![Frequency maps of the three arms and their differences](assets/ostia/resolution_frequency.png)
 
 *Top: percentage of valid days inside an MHW (the colour scale starts at 7%, not zero). Bottom left:
 product effect, OSTIA 0.25° minus OISST. Bottom middle: resolution effect, OSTIA 0.05° pooled
 minus OSTIA 0.25°; both difference maps share one scale. Bottom right: cell by cell.*
 
-![Yearly frequency and patch counts](../products/ostia_resolution/resolution_events.png)
+![Yearly frequency and patch counts](assets/ostia/resolution_events.png)
 
 *Left: domain frequency by year. OISST is higher in 2002, 2006 and 2016 and lower in 2015.
 Right: connected daily patches with and without the area filter.*
@@ -192,9 +187,8 @@ The largest component by area-time is event 55: 418 days from about April 2015, 
 practically the whole box (up to 6.17 million km², the area of the box itself) between September 2015
 and March 2016, with an area-weighted intensity of about 3 K and a cell maximum above 5 K at the
 peak. A single track (42 in the sequence below) holds the patch through the whole El Niño. The graph
-also holds 24 components shorter than five days. In the `data-v1` run (xHW 0.0.1) the qualified
-`EventCatalog` export rejected them; since xHW 0.1.0 they stay in the graph, marked by
-`event_qualified`, and the tracked catalog built in memory holds only the qualified events
+also holds 24 components shorter than five days. They stay in the graph, marked by
+`event_qualified`, and the tracked catalog built in memory holds only the 58 qualified events
 ([Objects](https://github.com/DanielCamarena/xhw/blob/v0.1.1/docs/OBJECTS.md)).
 
 ![MHW and MCS frequency over the equatorial Pacific](assets/equatorial/frequency.png)
@@ -223,13 +217,14 @@ large, coherent warming and does not diagnose ENSO.
 
 ## North Pacific OISST
 
-This larger case needs `oisst_v21_npacific_1991_2025.nc` or its compressed copy
-`oisst_npacific_1991_2025.nc` (445 MB), a box of the same public NOAA OISST product described in [its manifest](../examples/sources/oisst_npacific.json). It is not
-among the `data-v1` assets that `fetch_data.py` gets; the OISST downloader obtains it from the
-registered snapshot (about 8.5 GB transferred, see [Data](DATA.md)):
+This larger case reads `oisst_npacific_1991_2025.nc` (445 MB), the largest `data-v1` asset: a
+box of the same public NOAA OISST product, described in
+[its manifest](../examples/sources/oisst_npacific.json). `fetch_data.py --only oisst_npacific`
+gets it; the OISST downloader can also obtain the original again from the registered snapshot
+(about 8.5 GB transferred, see [Data](DATA.md)):
 
 ```bash
-python examples/download_oisst.py --region npacific --box-policy inside --snapshot 1H5D09GQTBHSNHGT67TG --download
+python examples/fetch_data.py --only oisst_npacific --release-url https://github.com/DanielCamarena/xhw-benchmark/releases/download/data-v1
 ```
 
 The analysis accepts the file only if its bytes or its stored content match the manifest; it
@@ -248,10 +243,10 @@ it does not change the detection reference or claim to track the whole period.
 Face-connected membership patches use an absolute 10,000 km² minimum, followed
 by positive overlap, no object gaps and a five-day tracker filter. A filter of 5% of
 the domain, the default of xHW 0.0.1, would discard nearly all small patches here. Daily patches,
-tracker identities and graph components remain different populations. See the
-[executed run record](run_records/oisst_npacific.json) for their counts; that run, with a
-development build of xHW, reported the 308 components shorter than five days as not exportable.
-Run with xHW 0.1.1, they stay in the graph and the tracked catalog holds the qualified events. The interactive notebook adds product,
+tracker identities and graph components remain different populations. In the
+[executed run record](run_records/oisst_npacific.json) there are 39 388 daily patches, 1 514
+tracks and 1 822 graph components; the 308 components shorter than five days stay in the graph
+and the tracked catalog holds the 1 514 qualified events. The interactive notebook adds product,
 date, event, branch, layer and cell controls over these computed products.
 
 Full-period float64 arrays make this a memory-intensive example: one
@@ -377,8 +372,7 @@ python examples/execute_notebooks.py --data-dir data --output-dir outputs/notebo
 The runner uses its own Python installation for a **fresh kernel per notebook**,
 validates nbformat, executes all cells with nbclient, writes actual outputs in place
 and records timings. It overwrites saved notebook outputs; work in a checkout.
-`--case oisst|ostia|equatorial|npacific|era5|glorys` selects one; running all six
-also requires the separate North Pacific input. See [Reproducibility](REPRODUCIBILITY.md) for environments, memory requirements,
+`--case oisst|ostia|equatorial|npacific|era5|glorys` selects one. See [Reproducibility](REPRODUCIBILITY.md) for environments, memory requirements,
 product checks and scientific-review limits, and
 [Compare your products with data-v1](REPRODUCIBILITY.md#compare-your-products-with-data-v1) to
 check a rerun against the release. Each run records its actual software

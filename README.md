@@ -6,13 +6,13 @@ scripts and notebooks that produce them. The xHW repository itself stays light a
 
 | | Fast mode: `xhw` | Full mode: `xhw-benchmark` (this repository) |
 |---|---|---|
-| Data | Synthetic only, generated in seconds | Real: OISST (Peru and equatorial Pacific), OSTIA, ERA5, GLORYS (and ESA SST CCI on request) |
+| Data | Synthetic only, generated in seconds | Real: OISST (Peru, equatorial and North Pacific), OSTIA, ERA5, GLORYS (and ESA SST CCI on request) |
 | Network | None | Only to fetch the datasets (or to re-download from the sources) |
-| Size | About 10 MB of source, docs and tests | Code, executed notebooks and figures; standard `data-v1` assets: datasets 299 MB, processed products about 329 MB |
+| Size | About 10 MB of source, docs and tests | Code, executed notebooks and figures; `data-v1` assets: datasets about 745 MB, processed products about 755 MB |
 | Time | Minutes | Real examples take seconds to minutes; larger domains need substantial memory or optional disk backing (see reproduction guide) |
 | Purpose | Learn and test the API | Check results on real inputs and study their sensitivity |
 
-![Frequency maps of the three arms and their product and resolution differences](products/ostia_resolution/resolution_frequency.png)
+![Frequency maps of the three arms and their product and resolution differences](docs/assets/ostia/resolution_frequency.png)
 
 *Why a benchmark matters: the same MHW frequency, computed from OISST and from OSTIA at 0.25° and
 at 0.05°, differs by product and by resolution, and the three-arm design lets you tell the two
@@ -28,7 +28,7 @@ of GLORYS, with no vertical interpolation ([case guide](docs/TUTORIALS.md#glorys
 ```text
 registered data (data-v1)  ->  reproducible case (script / notebook)
         ->  report.json and figures (NetCDF products with --products-dir)
-        ->  compare a rerun with data-v1 (the five standard cases)
+        ->  compare a rerun with data-v1
 ```
 
 The last step is described in
@@ -62,8 +62,10 @@ python examples/verify_data.py --data-dir data    # the registered files present
 python examples/oisst_peru.py --data-dir data --output-dir outputs/oisst
 ```
 
-For the five standard cases, run `fetch_data.py` again without `--only` (all six datasets, about
-299 MB); the file already present is verified and kept.
+For every case, run `fetch_data.py` again without `--only` (all seven datasets, about 745 MB);
+the file already present is verified and kept. Without North Pacific, `--only oisst
+oisst_equatorial ostia era5_daily era5_hourly_sample glorys_decimated` gets the other six
+(about 299 MB).
 
 Then open [examples/README.md](examples/README.md): it says what each case shows, where each one
 writes its choices (grid, definition, reference period, patch filter) and
@@ -82,9 +84,9 @@ Pick the case that answers your question. Each case name links to its written gu
 | Case | Question it answers | Figure | Script and notebook | Recorded run |
 |---|---|---|---|---|
 | [OISST Peru](docs/TUTORIALS.md#oisst) | How do MHW and MCS, fixed versus detrended baseline, objects and genealogy look at 0.25°? | [size and intensity of an event over time](docs/assets/oisst/metrics.png) | [script](examples/oisst_peru.py), [notebook](examples/oisst_peru.ipynb) | [oisst.json](docs/run_records/oisst.json) |
-| [OSTIA vs OISST](docs/TUTORIALS.md#ostia-versus-oisst) | How much of a difference comes from the product and how much from the resolution (OISST, OSTIA at 0.25°, OSTIA at 0.05°)? | [frequency maps of three arms and their differences](products/ostia_resolution/resolution_frequency.png) | [script](examples/ostia_peru.py), [notebook](examples/ostia_peru.ipynb) | [ostia.json](docs/run_records/ostia.json), [products](products/ostia_resolution) |
+| [OSTIA vs OISST](docs/TUTORIALS.md#ostia-versus-oisst) | How much of a difference comes from the product and how much from the resolution (OISST, OSTIA at 0.25°, OSTIA at 0.05°)? | [frequency maps of three arms and their differences](docs/assets/ostia/resolution_frequency.png) | [script](examples/ostia_peru.py), [notebook](examples/ostia_peru.ipynb) | [ostia.json](docs/run_records/ostia.json), [products](products/ostia_resolution/products_manifest.json) |
 | [OISST equatorial Pacific](docs/TUTORIALS.md#oisst-equatorial-pacific) | What do MHW and MCS look like over the Niño 3.4 box (8 000 ocean cells), and how does the 2015–16 El Niño appear as one large object with its genealogy? | [percentage of valid days in an MHW or MCS](docs/assets/equatorial/frequency.png) | [script](examples/oisst_equatorial.py), [notebook](examples/oisst_equatorial.ipynb) | [oisst_equatorial.json](docs/run_records/oisst_equatorial.json) |
-| [OISST North Pacific](docs/TUTORIALS.md#north-pacific-oisst) | Does the method scale to a large domain, and what are the Blob objects in 2012–2018? Its input is not in `data-v1`: [get it first](docs/DATA.md#where-the-data-live) | [daily objects in a large domain](docs/assets/npacific/objects.png) | [script](examples/oisst_npacific.py), [notebook](examples/oisst_npacific.ipynb) | [oisst_npacific.json](docs/run_records/oisst_npacific.json) |
+| [OISST North Pacific](docs/TUTORIALS.md#north-pacific-oisst) | Does the method scale to a large domain, and what are the Blob objects in 2012–2018? Its input is the largest of `data-v1` (445 MB) | [daily objects in a large domain](docs/assets/npacific/objects.png) | [script](examples/oisst_npacific.py), [notebook](examples/oisst_npacific.ipynb) | [oisst_npacific.json](docs/run_records/oisst_npacific.json) |
 | [ERA5 Peru](docs/TUTORIALS.md#era5) | How are hourly data aggregated to local days, and what do TX90, TN90 and joint TX+TN give over land and ocean air? | [local-day TX/TN from hourly data](docs/assets/era5/aggregation.png) | [script](examples/era5_peru.py), [notebook](examples/era5_peru.ipynb) | [era5.json](docs/run_records/era5.json) |
 | [GLORYS volume](docs/TUTORIALS.md#glorys) | Can voxels, physical vertical connectivity and volume-weighted genealogy be used on an ocean reanalysis? | [temperature, event membership and patch labels by depth](docs/assets/glorys/vertical_section.png) | [script](examples/glorys_volume.py), [notebook](examples/glorys_volume.ipynb) | [glorys.json](docs/run_records/glorys.json) |
 
@@ -93,21 +95,18 @@ under [Status and limits](#status-and-limits).
 
 ## Data and products
 
-- **Datasets** (`data/`, release assets of `data-v1`): six NetCDF files, losslessly compressed after the selections listed in DATA,
-  299 MB in total, each registered with a file hash and a content hash. `verify_data.py` reports
+- **Datasets** (`data/`, release assets of `data-v1`): seven NetCDF files, losslessly compressed after the selections listed in DATA,
+  about 745 MB in total, each registered with a file hash and a content hash. `verify_data.py` reports
   each as `identical bytes`, `same content` or `MISMATCH`. Sizes, sources, the script that obtains
   each one and the hashes: [Compressed test datasets and content hashes](docs/DATA.md#compressed-test-datasets-and-content-hashes).
   Credit lines and modifications: [`docs/ATTRIBUTION.md`](docs/ATTRIBUTION.md).
-- **North Pacific input.** It is not among the `data-v1` assets (about 8.5 GB to transfer): see
-  [Where the data live](docs/DATA.md#where-the-data-live) for the command and its registered
-  checks.
 - **Downloaders** (`examples/download_*.py`): they print their plan by default, resume
   interrupted runs and never reuse a file whose SHA-256 changed. Sources, accounts, behaviour and
   commands: [Optional acquisition scripts](docs/DATA.md#optional-acquisition-scripts).
-- **Processed products** (`products/`, and the five `data-v1` product archives, about 329 MB):
+- **Processed products** (`products/`, and the six `data-v1` product archives, about 755 MB):
   each case writes the products it computes (baseline, mask layers and per-cell catalog; objects
   and lineage graph where the case builds them) only when given
-  `--products-dir outputs/rerun/<case>`; the `data-v1` comparison covers the five standard cases. Do not write into `products/<case>`. Files, schemas and
+  `--products-dir outputs/rerun/<case>`. Do not write into `products/<case>`. Files, schemas and
   sizes: [Processed products](docs/DATA.md#processed-products). Comparing a rerun with them:
   [Compare your products with data-v1](docs/REPRODUCIBILITY.md#compare-your-products-with-data-v1).
 - **Git or release assets?** Code, notebooks, manifests, reports and figures are in git; every
@@ -119,9 +118,9 @@ under [Status and limits](#status-and-limits).
 
 ```
 examples/    the six cases (script + notebook), their support modules, downloaders; see examples/README.md
-  sources/   manifests: oisst.json era5.json glorys.json test_datasets.json
+  sources/   manifests: oisst*.json era5.json glorys.json test_datasets.json
 data/        the datasets (ignored by git; fetched or built)
-products/    processed outputs per case: report.json, figures (git); large NetCDF (assets)
+products/    per case: products_manifest.json and report.json (git); the NetCDF files (assets)
 docs/        TUTORIALS.md, DATA.md, run records and figures
 tests/       content hash, comparison helpers, input contracts
 ```
@@ -133,10 +132,10 @@ contracts and its recipe in full ([examples/README.md](examples/README.md)).
 
 ## Versions
 
-Code and data have separate tags. Code tags (`v0.2.0`) mark the scripts, notebooks, tests and
-documentation; data tags (`data-v1`) mark the release assets. This checkout: code after the
-`v0.2.0` tag ([Unreleased](CHANGELOG.md#unreleased)), dependency xHW `v0.1.1`, data `data-v1`
-(products written with xHW 0.0.1). What each version changed is in [`CHANGELOG.md`](CHANGELOG.md).
+Code and data have separate tags. Code tags (`v0.1.0`) mark the scripts, notebooks, tests and
+documentation; data tags (`data-v1`) mark the release assets. This checkout: code `v0.1.0`,
+dependency xHW `v0.1.1`, data `data-v1` (products written with xHW 0.1.1, schema `0.2`). What
+each version changed is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Status and limits
 
